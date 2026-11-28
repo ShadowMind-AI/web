@@ -1728,10 +1728,16 @@
             }
             changeLanguage(currentLang);
 
-            // טיפול בחזרה מ-Google redirect
-            if (sessionStorage.getItem('google_pending_auth')) {
-                handleGoogleRedirectCallback();
-                return;
+            // טיפול בחזרה מ-Google (signInWithRedirect)
+            try {
+                const auth = getFirebaseAuth();
+                const result = await auth.getRedirectResult();
+                if (result && result.user) {
+                    await finishGoogleSignIn(result.user);
+                    return;
+                }
+            } catch (e) {
+                console.error('Google redirect result error:', e);
             }
 
             const savedUser = localStorage.getItem('copilot_current_user');
@@ -1913,23 +1919,18 @@
             const btn = document.getElementById('google-auth-btn');
             const he = currentLang === 'he';
             btn.disabled = true;
-            const origText = document.getElementById('google-btn-text').textContent;
-            document.getElementById('google-btn-text').textContent = he ? 'מחכה...' : 'Waiting...';
+            document.getElementById('google-btn-text').textContent = he ? 'מעביר לגוגל...' : 'Redirecting to Google...';
 
             try {
                 const auth = getFirebaseAuth();
                 const provider = new firebase.auth.GoogleAuthProvider();
                 provider.setCustomParameters({ prompt: 'select_account' });
-
-                const result = await auth.signInWithPopup(provider);
-                await finishGoogleSignIn(result.user);
-
+                // redirect — Firebase מנהל הכל דרך firebaseapp.com, לא צריך Google Cloud Console
+                await auth.signInWithRedirect(provider);
             } catch (e) {
                 btn.disabled = false;
-                document.getElementById('google-btn-text').textContent = origText;
-                if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
-                    alert((he ? 'שגיאת Google Sign-In: ' : 'Google Sign-In error: ') + (e.message || e.code));
-                }
+                document.getElementById('google-btn-text').textContent = he ? 'המשך עם Google' : 'Continue with Google';
+                alert((he ? 'שגיאה: ' : 'Error: ') + (e.message || e.code));
             }
         }
 
@@ -1980,8 +1981,7 @@
             }
         }
 
-        // שמור פונקציה ריקה כדי לא לשבור את window.onload
-        async function handleGoogleRedirectCallback() {}
+
 
         function setupUserSession() {
             const authModal = document.getElementById('auth-modal');
