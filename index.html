@@ -1887,6 +1887,27 @@
         }
 
         /* ================= כניסה עם Google (Firebase popup) ================= */
+        /* ================= Google Sign-In דרך Firebase JS SDK ================= */
+        // Firebase SDK נטען async ומטפל ב-redirect URI אוטומטית (הוא משתמש ב-/__/auth/handler)
+        let _firebaseApp = null;
+        let _firebaseAuth = null;
+
+        async function ensureFirebaseSDK() {
+            if (_firebaseAuth) return _firebaseAuth;
+            // טוען Firebase JS SDK v10 (modular) רק אם לא נטען עדיין
+            const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+            const { getAuth, signInWithPopup, GoogleAuthProvider, getRedirectResult } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+            const firebaseConfig = {
+                apiKey: FIREBASE_API_KEY,
+                authDomain: DB_URL.replace('https://','').replace('-default-rtdb.firebaseio.com','') + '.firebaseapp.com',
+                databaseURL: DB_URL,
+                projectId: DB_URL.replace('https://','').replace('-default-rtdb.firebaseio.com','')
+            };
+            _firebaseApp = initializeApp(firebaseConfig, 'google-auth');
+            _firebaseAuth = { auth: getAuth(_firebaseApp), signInWithPopup, GoogleAuthProvider };
+            return _firebaseAuth;
+        }
+
         async function handleGoogleAuth() {
             const btn = document.getElementById('google-auth-btn');
             const he = currentLang === 'he';
@@ -1895,130 +1916,73 @@
             document.getElementById('google-btn-text').textContent = he ? 'מחכה...' : 'Waiting...';
 
             try {
-                // פותחים popup של Google Sign-In דרך Firebase REST (signInWithIdp)
-                // נשתמש בגישה של redirect ל-Google + Firebase Identity Toolkit
-                const GOOGLE_CLIENT_ID_PLACEHOLDER = ""; // לא נדרש עם הגישה הזו
+                const sdk = await ensureFirebaseSDK();
+                const provider = new sdk.GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
 
-                // Google OAuth2 popup
-                const redirectUri = encodeURIComponent(window.location.href.split('?')[0].split('#')[0]);
-                const state = Math.random().toString(36).slice(2);
-                sessionStorage.setItem('google_oauth_state', state);
+                // פותח popup של Google — Firebase מנהל את ה-redirect URI לבד
+                const result = await sdk.signInWithPopup(sdk.auth, provider);
+                await finishGoogleSignIn(result.user);
 
-                const oauthUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
-                    `client_id=${encodeURIComponent('PLACEHOLDER')}&` +
-                    `redirect_uri=${redirectUri}&` +
-                    `response_type=token&` +
-                    `scope=${encodeURIComponent('email profile')}&` +
-                    `state=${state}`;
-
-                // נשתמש בגישה של Firebase signInWithPopup דרך ה-REST API - createAuthUri
-                const providerReq = await fetch(
-                    `https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${FIREBASE_API_KEY}`,
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            providerId: 'google.com',
-                            continueUri: window.location.href.split('#')[0],
-                            customParameter: { prompt: 'select_account' }
-                        })
-                    }
-                );
-                const providerData = await providerReq.json();
-                if (!providerReq.ok || !providerData.authUri) {
-                    throw new Error(he ? 'שגיאה בהפעלת Google Sign-In' : 'Failed to start Google Sign-In');
-                }
-
-                // שמירת מצב לפני redirect
-                sessionStorage.setItem('google_session_id', providerData.sessionId);
-                sessionStorage.setItem('google_pending_auth', '1');
-
-                // redirect ל-Google
-                window.location.href = providerData.authUri;
             } catch (e) {
                 btn.disabled = false;
                 document.getElementById('google-btn-text').textContent = origText;
-                alert((currentLang === 'he' ? 'שגיאה: ' : 'Error: ') + e.message);
-            }
-        }
-
-        // טיפול בחזרה מ-Google (redirect callback)
-        async function handleGoogleRedirectCallback() {
-            if (!sessionStorage.getItem('google_pending_auth')) return;
-            const he = currentLang === 'he';
-
-            // ה-URL החוזר מגוגל מכיל requestUri עם הפרמטרים
-            const currentUrl = window.location.href;
-            const sessionId = sessionStorage.getItem('google_session_id');
-            sessionStorage.removeItem('google_pending_auth');
-            sessionStorage.removeItem('google_session_id');
-
-            // נקה את הפרמטרים מה-URL
-            if (window.history && window.history.replaceState) {
-                window.history.replaceState({}, document.title, window.location.pathname);
-            }
-
-            try {
-                // שלב 2: signInWithIdp
-                const r = await fetch(
-                    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${FIREBASE_API_KEY}`,
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            requestUri: currentUrl,
-                            sessionId: sessionId,
-                            returnIdpCredential: true,
-                            returnSecureToken: true
-                        })
-                    }
-                );
-                const data = await r.json();
-                if (!r.ok) throw new Error((data.error && data.error.message) || 'HTTP ' + r.status);
-
-                setAuth(data);
-
-                // קבל שם תצוגה מגוגל
-                const displayName = data.displayName || data.email.split('@')[0];
-                const uid = authState.uid;
-
-                // בדיקה האם יש כבר חשבון ב-Firebase DB
-                let acc = null;
-                try { acc = await dbGet('accounts/' + uid); } catch (e) {}
-
-                if (!acc || !acc.name) {
-                    // חשבון חדש - יצירה עם שם Google
-                    let baseName = displayName.replace(/[^a-zA-Z0-9א-ת ]/g, '').trim() || 'User';
-                    let finalName = baseName;
-                    // בדיקה שהשם לא תפוס
-                    let attempt = 0;
-                    while (true) {
-                        const nameKey = userKey(finalName);
-                        const existing = await dbGet('names/' + nameKey);
-                        if (!existing || existing.uid === uid) break;
-                        attempt++;
-                        finalName = baseName + attempt;
-                    }
-                    const nameKey = userKey(finalName);
-                    await dbPut('names/' + nameKey, { uid: uid, email: authState.email, name: finalName });
-                    await dbPut('accounts/' + uid, { name: finalName, status: 'active', createdAt: Date.now(), provider: 'google' });
-                    startSession(finalName);
-                } else {
-                    // חשבון קיים
-                    if (acc.status === 'suspended') {
-                        await dbPatch('accounts/' + uid, { status: 'active' });
-                    }
-                    if (await isBlocked(uid)) {
-                        authState = null;
-                        alert(he ? 'החשבון שלך נחסם על ידי המנהל' : 'Your account has been blocked by the admin');
-                        return;
-                    }
-                    startSession(acc.name);
+                if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
+                    alert((he ? 'שגיאת Google Sign-In: ' : 'Google Sign-In error: ') + (e.message || e.code));
                 }
-            } catch (e) {
-                alert((he ? 'שגיאת Google Sign-In: ' : 'Google Sign-In error: ') + e.message);
             }
         }
+
+        // מקבל firebaseUser מה-SDK ומייצר session באפליקציה
+        async function finishGoogleSignIn(firebaseUser) {
+            const he = currentLang === 'he';
+            // נוציא idToken מה-SDK ונשתמש בו כמו authState רגיל
+            const idToken = await firebaseUser.getIdToken();
+            authState = {
+                idToken: idToken,
+                refreshToken: firebaseUser.refreshToken || '',
+                uid: firebaseUser.uid,
+                email: firebaseUser.email,
+                expiresAt: Date.now() + 3600 * 1000
+            };
+            // שמירת session
+            localStorage.setItem('copilot_current_user', JSON.stringify({ refreshToken: authState.refreshToken }));
+
+            const displayName = firebaseUser.displayName || firebaseUser.email.split('@')[0];
+            const uid = authState.uid;
+
+            let acc = null;
+            try { acc = await dbGet('accounts/' + uid); } catch (e) {}
+
+            if (!acc || !acc.name) {
+                // חשבון חדש — שם לפי Google
+                let baseName = displayName.replace(/[^a-zA-Z0-9א-ת ]/g, '').trim() || 'User';
+                let finalName = baseName;
+                let attempt = 0;
+                while (true) {
+                    const nameKey = userKey(finalName);
+                    const existing = await dbGet('names/' + nameKey);
+                    if (!existing || existing.uid === uid) break;
+                    attempt++;
+                    finalName = baseName + attempt;
+                }
+                const nameKey = userKey(finalName);
+                await dbPut('names/' + nameKey, { uid, email: authState.email, name: finalName });
+                await dbPut('accounts/' + uid, { name: finalName, status: 'active', createdAt: Date.now(), provider: 'google' });
+                startSession(finalName);
+            } else {
+                if (acc.status === 'suspended') await dbPatch('accounts/' + uid, { status: 'active' });
+                if (await isBlocked(uid)) {
+                    authState = null;
+                    alert(he ? 'החשבון שלך נחסם על ידי המנהל' : 'Your account has been blocked by the admin');
+                    return;
+                }
+                startSession(acc.name);
+            }
+        }
+
+        // שמור פונקציה ריקה כדי לא לשבור את window.onload
+        async function handleGoogleRedirectCallback() {}
 
         function setupUserSession() {
             const authModal = document.getElementById('auth-modal');
