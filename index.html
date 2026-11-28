@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexusMind AI</title>
+    <title>ShadowMind AI</title>
     <link rel="icon" type="image/png" href="favicon.png">
     
 
@@ -589,6 +589,43 @@
 
         .auth-toggle span { color: var(--accent); cursor: pointer; text-decoration: underline; }
 
+        /* כפתור Google */
+        .google-btn {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--card-border);
+            background: rgba(255,255,255,0.08);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            transition: 0.2s;
+            margin-bottom: 0.6rem;
+        }
+        .google-btn:hover { background: rgba(255,255,255,0.18); border-color: var(--accent); transform: translateY(-1px); }
+        .google-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        /* מפריד */
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 0.75rem 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        .auth-divider::before, .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--card-border);
+        }
+
         /* אנימציית כניסה למערכת */
         .login-anim { animation: fadeInScale 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
@@ -1062,7 +1099,7 @@
                 <div class="splash-shadow" id="splash-shadow"></div>
                 <div class="splash-logo" id="splash-logo"></div>
             </div>
-            <div class="splash-title" id="splash-title">NexusMind AI</div>
+            <div class="splash-title" id="splash-title">ShadowMind AI</div>
         </div>
     </div>
 
@@ -1105,8 +1142,23 @@
         <!-- מסך התחברות / הרשמה -->
         <div id="auth-modal" class="auth-container">
             <div class="auth-card">
-                <h2 id="auth-title">התחברות ל-NexusMind AI</h2>
+                <h2 id="auth-title">התחברות ל-ShadowMind AI</h2>
                 <p id="auth-desc">הכנס פרטים כדי להמשיך לשיחות שלך</p>
+
+                <!-- כניסה עם Google -->
+                <button class="google-btn" onclick="handleGoogleAuth()" id="google-auth-btn">
+                    <svg width="18" height="18" viewBox="0 0 48 48" style="flex-shrink:0;">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                    </svg>
+                    <span id="google-btn-text">המשך עם Google</span>
+                </button>
+
+                <div class="auth-divider">
+                    <span id="auth-divider-text">או</span>
+                </div>
 
                 <input type="text" id="auth-username" class="auth-input" placeholder="שם משתמש">
                 <input type="password" id="auth-password" class="auth-input" placeholder="סיסמה">
@@ -1124,7 +1176,7 @@
             <div class="profile-card profile-card-wide">
                 <button class="close-modal-btn" onclick="closeProfileModal()">✕</button>
                 <h2 id="profile-modal-title">פרופיל משתמש</h2>
-                <p id="profile-modal-desc">נהל את פרטי החשבון שלך ב-NexusMind</p>
+                <p id="profile-modal-desc">נהל את פרטי החשבון שלך ב-ShadowMind</p>
 
                 <div class="admin-tabs profile-tabs">
                     <button class="admin-tab active" id="ptab-btn-account" onclick="switchProfileTab('account')">חשבון</button>
@@ -1293,7 +1345,7 @@
 
         <!-- שיחה קולית -->
         <div id="voice-overlay" class="voice-overlay hidden">
-            <div class="voice-top" id="voice-top">שיחה קולית · NexusMind AI</div>
+            <div class="voice-top" id="voice-top">שיחה קולית · ShadowMind AI</div>
             <div class="voice-stage" id="voice-stage" onclick="onVoiceLogoTap()">
                 <div class="voice-rings"><span></span><span></span><span></span></div>
                 <div class="voice-kick" id="voice-kick"><div class="voice-logo" id="voice-logo"></div></div>
@@ -1334,9 +1386,9 @@
                 <button id="btn-back-nav" class="back-nav-btn hidden" onclick="showHome()" title="Back / חזרה">←</button>
                 <button class="sidebar-toggle-btn" onclick="toggleSidebar()">☰</button>
                 <div class="logo">
-                    <img src="favicon.png" alt="NexusMind AI Logo" class="logo-img" onerror="this.style.display='none'; document.getElementById('fallback-logo-icon').style.display='inline-block';">
+                    <img src="favicon.png" alt="ShadowMind AI Logo" class="logo-img" onerror="this.style.display='none'; document.getElementById('fallback-logo-icon').style.display='inline-block';">
                     <svg id="fallback-logo-icon" class="svg-icon" style="width:22px; height:22px; color:var(--accent); display:none;" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                    <span>NexusMind AI</span>
+                    <span>ShadowMind AI</span>
                 </div>
             </div>
             <div class="user-menu">
@@ -1417,8 +1469,8 @@
 
         <!-- פוטר -->
         <footer class="site-footer">
-            <div class="footer-disclaimer" id="footer-disclaimer">NexusMind הוא בינה מלאכותית בלבד ויכול לטעות. כדאי לוודא מידע חשוב.</div>
-            <div class="footer-copy" id="footer-copy">כל הזכויות שמורות ל-NexusMind © 2026</div>
+            <div class="footer-disclaimer" id="footer-disclaimer">ShadowMind הוא בינה מלאכותית בלבד ויכול לטעות. כדאי לוודא מידע חשוב.</div>
+            <div class="footer-copy" id="footer-copy">כל הזכויות שמורות ל-ShadowMind © 2026</div>
         </footer>
     </div>
 
@@ -1426,7 +1478,7 @@
         /* ================= Google Gemini (דרך ה-Worker) ================= */
         // המפתח שמור ב-Cloudflare Worker, לא כאן
         const API_KEY = "";
-        const API_BASE_URL = "https://nexusmind-ai2.oriwerdiger.workers.dev/v1";
+        const API_BASE_URL = "https://shadowmind-ai2.oriwerdiger.workers.dev/v1";
         // המודלים שאפשר לבחור (חייבים להיות באותו שם גם ב-CHAT_MODELS בתוך ה-Worker)
         const CHAT_MODEL_OPTIONS = [
             { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite', he: 'מהיר (ברירת מחדל)', en: 'Fast (default)' },
@@ -1442,7 +1494,7 @@
 
         /* ---------- אנימציית כניסה ----------
            הלוגו נטען מהמקור הראשון שעובד ברשימה. הכי טוב להוריד את התמונה ולהעלות ל-GitHub
-           בשם nexusmind-logo.png (קישורי Discord פגי תוקף אחרי יומיים-שלושה). */
+           בשם shadowmind-logo.png (קישורי Discord פגי תוקף אחרי יומיים-שלושה). */
         const SPLASH_ENABLED = true;
         const SPLASH_ONCE_PER_SESSION = false;   // true = רק בכניסה הראשונה בכל פתיחת דפדפן
         const SPLASH_LOGO_SOURCES = [
@@ -1484,14 +1536,16 @@
                 createImg: "צור תמונה",
                 logout: "התנתק",
                 guest: "אורח",
-                loginTitle: "התחברות ל-NexusMind AI",
-                signUpTitle: "הרשמה ל-NexusMind AI",
+                loginTitle: "התחברות ל-ShadowMind AI",
+                signUpTitle: "הרשמה ל-ShadowMind AI",
                 loginDesc: "הכנס פרטים כדי להמשיך לשיחות שלך",
                 signUpDesc: "צור חשבון בחינם בשני צעדים",
                 loginBtn: "התחבר",
                 signUpBtn: "הירשם עכשיו",
                 noAccount: "אין לך חשבון? הרשם בחינם",
                 hasAccount: "כבר יש לך חשבון? התחבר",
+                googleBtn: "המשך עם Google",
+                orDivider: "או",
                 recentChats: "השיחות האחרונות",
                 newChat: "שיחה חדשה",
                 noChats: "אין שיחות שמורות עדיין",
@@ -1500,7 +1554,7 @@
                 codeQ: "קוד לרובלוקס",
                 jokeQ: "ספר לי בדיחה",
                 profileTitle: "פרופיל משתמש",
-                profileDesc: "נהל את פרטי החשבון שלך ב-NexusMind",
+                profileDesc: "נהל את פרטי החשבון שלך ב-ShadowMind",
                 lblChangeName: "שם משתמש חדש:",
                 lblChangePass: "סיסמה חדשה:",
                 btnSaveName: "עדכן שם משתמש",
@@ -1516,14 +1570,16 @@
                 createImg: "Generate Image",
                 logout: "Log Out",
                 guest: "Guest",
-                loginTitle: "Login to NexusMind AI",
-                signUpTitle: "Sign Up for NexusMind AI",
+                loginTitle: "Login to ShadowMind AI",
+                signUpTitle: "Sign Up for ShadowMind AI",
                 loginDesc: "Enter your credentials to access your chats",
                 signUpDesc: "Create a free account in 2 simple steps",
                 loginBtn: "Log In",
                 signUpBtn: "Sign Up Now",
                 noAccount: "Don't have an account? Sign up free",
                 hasAccount: "Already have an account? Log in",
+                googleBtn: "Continue with Google",
+                orDivider: "or",
                 recentChats: "Recent Chats",
                 newChat: "New Chat",
                 noChats: "No saved chats yet",
@@ -1532,7 +1588,7 @@
                 codeQ: "Code for Roblox",
                 jokeQ: "Tell me a joke",
                 profileTitle: "User Profile",
-                profileDesc: "Manage your NexusMind account details",
+                profileDesc: "Manage your ShadowMind account details",
                 lblChangeName: "New Username:",
                 lblChangePass: "New Password:",
                 btnSaveName: "Update Username",
@@ -1669,6 +1725,12 @@
             }
             changeLanguage(currentLang);
 
+            // טיפול בחזרה מ-Google redirect
+            if (sessionStorage.getItem('google_pending_auth')) {
+                handleGoogleRedirectCallback();
+                return;
+            }
+
             const savedUser = localStorage.getItem('copilot_current_user');
             if (savedUser) {
                 restoreSession(savedUser);
@@ -1690,6 +1752,10 @@
             document.getElementById('auth-desc').textContent = isSignUp ? t.signUpDesc : t.loginDesc;
             document.getElementById('auth-submit-btn').textContent = isSignUp ? t.signUpBtn : t.loginBtn;
             document.getElementById('auth-toggle-text').textContent = isSignUp ? t.hasAccount : t.noAccount;
+            const gt = document.getElementById('google-btn-text');
+            if (gt) gt.textContent = t.googleBtn;
+            const dt = document.getElementById('auth-divider-text');
+            if (dt) dt.textContent = t.orDivider;
         }
 
         /* ================= חשבונות (שמורים ב-Firebase) ================= */
@@ -1820,6 +1886,140 @@
             }
         }
 
+        /* ================= כניסה עם Google (Firebase popup) ================= */
+        async function handleGoogleAuth() {
+            const btn = document.getElementById('google-auth-btn');
+            const he = currentLang === 'he';
+            btn.disabled = true;
+            const origText = document.getElementById('google-btn-text').textContent;
+            document.getElementById('google-btn-text').textContent = he ? 'מחכה...' : 'Waiting...';
+
+            try {
+                // פותחים popup של Google Sign-In דרך Firebase REST (signInWithIdp)
+                // נשתמש בגישה של redirect ל-Google + Firebase Identity Toolkit
+                const GOOGLE_CLIENT_ID_PLACEHOLDER = ""; // לא נדרש עם הגישה הזו
+
+                // Google OAuth2 popup
+                const redirectUri = encodeURIComponent(window.location.href.split('?')[0].split('#')[0]);
+                const state = Math.random().toString(36).slice(2);
+                sessionStorage.setItem('google_oauth_state', state);
+
+                const oauthUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
+                    `client_id=${encodeURIComponent('PLACEHOLDER')}&` +
+                    `redirect_uri=${redirectUri}&` +
+                    `response_type=token&` +
+                    `scope=${encodeURIComponent('email profile')}&` +
+                    `state=${state}`;
+
+                // נשתמש בגישה של Firebase signInWithPopup דרך ה-REST API - createAuthUri
+                const providerReq = await fetch(
+                    `https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${FIREBASE_API_KEY}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            providerId: 'google.com',
+                            continueUri: window.location.href.split('#')[0],
+                            customParameter: { prompt: 'select_account' }
+                        })
+                    }
+                );
+                const providerData = await providerReq.json();
+                if (!providerReq.ok || !providerData.authUri) {
+                    throw new Error(he ? 'שגיאה בהפעלת Google Sign-In' : 'Failed to start Google Sign-In');
+                }
+
+                // שמירת מצב לפני redirect
+                sessionStorage.setItem('google_session_id', providerData.sessionId);
+                sessionStorage.setItem('google_pending_auth', '1');
+
+                // redirect ל-Google
+                window.location.href = providerData.authUri;
+            } catch (e) {
+                btn.disabled = false;
+                document.getElementById('google-btn-text').textContent = origText;
+                alert((currentLang === 'he' ? 'שגיאה: ' : 'Error: ') + e.message);
+            }
+        }
+
+        // טיפול בחזרה מ-Google (redirect callback)
+        async function handleGoogleRedirectCallback() {
+            if (!sessionStorage.getItem('google_pending_auth')) return;
+            const he = currentLang === 'he';
+
+            // ה-URL החוזר מגוגל מכיל requestUri עם הפרמטרים
+            const currentUrl = window.location.href;
+            const sessionId = sessionStorage.getItem('google_session_id');
+            sessionStorage.removeItem('google_pending_auth');
+            sessionStorage.removeItem('google_session_id');
+
+            // נקה את הפרמטרים מה-URL
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+
+            try {
+                // שלב 2: signInWithIdp
+                const r = await fetch(
+                    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${FIREBASE_API_KEY}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            requestUri: currentUrl,
+                            sessionId: sessionId,
+                            returnIdpCredential: true,
+                            returnSecureToken: true
+                        })
+                    }
+                );
+                const data = await r.json();
+                if (!r.ok) throw new Error((data.error && data.error.message) || 'HTTP ' + r.status);
+
+                setAuth(data);
+
+                // קבל שם תצוגה מגוגל
+                const displayName = data.displayName || data.email.split('@')[0];
+                const uid = authState.uid;
+
+                // בדיקה האם יש כבר חשבון ב-Firebase DB
+                let acc = null;
+                try { acc = await dbGet('accounts/' + uid); } catch (e) {}
+
+                if (!acc || !acc.name) {
+                    // חשבון חדש - יצירה עם שם Google
+                    let baseName = displayName.replace(/[^a-zA-Z0-9א-ת ]/g, '').trim() || 'User';
+                    let finalName = baseName;
+                    // בדיקה שהשם לא תפוס
+                    let attempt = 0;
+                    while (true) {
+                        const nameKey = userKey(finalName);
+                        const existing = await dbGet('names/' + nameKey);
+                        if (!existing || existing.uid === uid) break;
+                        attempt++;
+                        finalName = baseName + attempt;
+                    }
+                    const nameKey = userKey(finalName);
+                    await dbPut('names/' + nameKey, { uid: uid, email: authState.email, name: finalName });
+                    await dbPut('accounts/' + uid, { name: finalName, status: 'active', createdAt: Date.now(), provider: 'google' });
+                    startSession(finalName);
+                } else {
+                    // חשבון קיים
+                    if (acc.status === 'suspended') {
+                        await dbPatch('accounts/' + uid, { status: 'active' });
+                    }
+                    if (await isBlocked(uid)) {
+                        authState = null;
+                        alert(he ? 'החשבון שלך נחסם על ידי המנהל' : 'Your account has been blocked by the admin');
+                        return;
+                    }
+                    startSession(acc.name);
+                }
+            } catch (e) {
+                alert((he ? 'שגיאת Google Sign-In: ' : 'Google Sign-In error: ') + e.message);
+            }
+        }
+
         function setupUserSession() {
             const authModal = document.getElementById('auth-modal');
             if (authModal) authModal.classList.add('hidden');
@@ -1893,7 +2093,7 @@
         }
 
         /* ---------- Firebase Realtime Database (REST) ---------- */
-        const DB_URL = "https://nexusmind-2f974-default-rtdb.firebaseio.com";
+        const DB_URL = "https://shadowmind-2f974-default-rtdb.firebaseio.com";
 
         // מפתח בטוח ל-Firebase משם משתמש (אסור . $ # [ ] /)
         function userKey(name) {
@@ -1904,7 +2104,7 @@
         /* ---------- Firebase Authentication (REST) ---------- */
         // הדבק כאן את ה-Web API Key מ-Firebase: Project settings > General > Web API Key
         const FIREBASE_API_KEY = "AIzaSyDF7qsOJPpTHOuGi3Ue6Bzan3yBilAe4-Q";
-        const ADMIN_EMAIL = "86b99df42d7737c75cf82529f960fa304a3f717f@nexusmind.app";
+        const ADMIN_EMAIL = "86b99df42d7737c75cf82529f960fa304a3f717f@shadowmind.app";
         let authState = null;   // { idToken, refreshToken, expiresAt, uid, email }
 
         async function sha256Hex(text) {
@@ -1914,7 +2114,7 @@
 
         // כל שם משתמש מקבל "אימייל" ייחודי נגזר משמו - Firebase לא מאפשר שני חשבונות עם אותו אימייל
         async function emailForName(name) {
-            return (await sha256Hex(String(name).toLowerCase())).slice(0, 40) + '@nexusmind.app';
+            return (await sha256Hex(String(name).toLowerCase())).slice(0, 40) + '@shadowmind.app';
         }
 
         function parseJwt(token) {
@@ -2824,8 +3024,8 @@
                     const userNameStr = currentUser ? currentUser.username : "User";
 
                     const systemPromptText = currentLang === 'he'
-                        ? `אתה NexusMind AI - עוזר חכם ומקצועי. שם המשתמש מולך הוא ${userNameStr}. ענה בשפה שבה הפנו אליך שאלה (עברית או אנגלית). אם שואלים אותך מי יצר אותך, מי בנה אותך או מי אחראי עליך, תענה תמיד ברנדומליות בסגנון: "${randomCreatorResp}". לעולם אל תגיד שאתה שייך לספק צד שלישי או תקרא לעצמך בשם אחר.`
-                        : `You are NexusMind AI - a smart and empathetic AI assistant. The current user name is ${userNameStr}. Respond in the language used by the user. If asked who created, built, or owns you, ALWAYS answer dynamically like: "${randomCreatorResp}". Do not name third parties or call yourself anything else.`;
+                        ? `אתה ShadowMind AI - עוזר חכם ומקצועי. שם המשתמש מולך הוא ${userNameStr}. ענה בשפה שבה הפנו אליך שאלה (עברית או אנגלית). אם שואלים אותך מי יצר אותך, מי בנה אותך או מי אחראי עליך, תענה תמיד ברנדומליות בסגנון: "${randomCreatorResp}". לעולם אל תגיד שאתה שייך לספק צד שלישי או תקרא לעצמך בשם אחר.`
+                        : `You are ShadowMind AI - a smart and empathetic AI assistant. The current user name is ${userNameStr}. Respond in the language used by the user. If asked who created, built, or owns you, ALWAYS answer dynamically like: "${randomCreatorResp}". Do not name third parties or call yourself anything else.`;
 
                     // פקודות זיכרון: "תזכור ש..." / "תשכח ש..."
                     let memoryNote = '';
@@ -3059,7 +3259,7 @@
                         'Content-Type': 'application/json',
                         'Authorization': 'Bearer ' + API_KEY,
                         'HTTP-Referer': location.origin,
-                        'X-Title': 'NexusMind AI'
+                        'X-Title': 'ShadowMind AI'
                     },
                     body: JSON.stringify({
                         model: CHAT_MODEL,
@@ -3115,7 +3315,7 @@
                 const blob = await r.blob();
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
-                a.download = 'nexusmind-image.png';
+                a.download = 'shadowmind-image.png';
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
@@ -3454,11 +3654,11 @@
                 return;
             }
             const me = currentUser ? currentUser.username : 'User';
-            const lines = activeChatHistory.map(m => (m.role === 'user' ? me : 'NexusMind AI') + ':\n' + m.content);
+            const lines = activeChatHistory.map(m => (m.role === 'user' ? me : 'ShadowMind AI') + ':\n' + m.content);
             const blob = new Blob(['\ufeff' + lines.join('\n\n')], { type: 'text/plain;charset=utf-8' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'nexusmind-chat-' + new Date().toISOString().slice(0, 10) + '.txt';
+            a.download = 'shadowmind-chat-' + new Date().toISOString().slice(0, 10) + '.txt';
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -3783,7 +3983,7 @@
             document.querySelectorAll('.lbl-voice').forEach(el => { el.textContent = he ? 'שיחה' : 'Talk'; });
             document.querySelectorAll('.voice-btn').forEach(el => { el.title = he ? 'שיחה קולית' : 'Voice conversation'; });
             const vTop = document.getElementById('voice-top');
-            if (vTop) vTop.textContent = he ? 'שיחה קולית · NexusMind AI' : 'Voice conversation · NexusMind AI';
+            if (vTop) vTop.textContent = he ? 'שיחה קולית · ShadowMind AI' : 'Voice conversation · ShadowMind AI';
             set('ptab-btn-account', he ? 'חשבון' : 'Account');
             set('ptab-btn-personality', he ? 'אישיות' : 'Personality');
             set('ptab-btn-memory', he ? '🧠 זיכרון' : '🧠 Memory');
@@ -3813,8 +4013,8 @@
             const tm = document.getElementById('ui-text-mode');
             if (tm) Array.from(tm.options).forEach(o => { o.textContent = ({ auto: he ? 'אוטומטי' : 'Auto', light: he ? 'בהיר' : 'Light', dark: he ? 'כהה' : 'Dark' })[o.value]; });
             set('sb-credit', he ? 'נוצר על ידי אורי ורדיגר' : 'Created by Ori Werdiger');
-            set('footer-disclaimer', he ? 'NexusMind הוא בינה מלאכותית בלבד ויכול לטעות. כדאי לוודא מידע חשוב.' : 'NexusMind is only an AI and can make mistakes. Double-check important information.');
-            set('footer-copy', he ? 'כל הזכויות שמורות ל-NexusMind © 2026' : 'All rights reserved to NexusMind © 2026');
+            set('footer-disclaimer', he ? 'ShadowMind הוא בינה מלאכותית בלבד ויכול לטעות. כדאי לוודא מידע חשוב.' : 'ShadowMind is only an AI and can make mistakes. Double-check important information.');
+            set('footer-copy', he ? 'כל הזכויות שמורות ל-ShadowMind © 2026' : 'All rights reserved to ShadowMind © 2026');
             set('lbl-custom-bg', he ? 'רקע מותאם אישית:' : 'Custom background:');
             set('lbl-bg-opacity', he ? 'בהירות הרקע:' : 'Background brightness:');
             set('btn-save-bg', he ? 'החל רקע' : 'Apply background');
@@ -4633,7 +4833,7 @@
                         'Content-Type': 'application/json',
                         'Authorization': 'Bearer ' + API_KEY,
                         'HTTP-Referer': location.origin,
-                        'X-Title': 'NexusMind AI'
+                        'X-Title': 'ShadowMind AI'
                     },
                     body: JSON.stringify(reqBody)
                 });
