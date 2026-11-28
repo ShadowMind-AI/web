@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ShadowMind AI</title>
     <link rel="icon" type="image/png" href="favicon.png">
-    
+
+    <!-- Firebase JS SDK v10 (modular compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
     <style>
         :root {
@@ -1887,25 +1890,23 @@
         }
 
         /* ================= כניסה עם Google (Firebase popup) ================= */
-        /* ================= Google Sign-In דרך Firebase JS SDK ================= */
-        // Firebase SDK נטען async ומטפל ב-redirect URI אוטומטית (הוא משתמש ב-/__/auth/handler)
-        let _firebaseApp = null;
-        let _firebaseAuth = null;
+        /* ================= Google Sign-In דרך Firebase JS SDK (compat) ================= */
+        let _fbAuthInstance = null;
 
-        async function ensureFirebaseSDK() {
-            if (_firebaseAuth) return _firebaseAuth;
-            // טוען Firebase JS SDK v10 (modular) רק אם לא נטען עדיין
-            const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-            const { getAuth, signInWithPopup, GoogleAuthProvider, getRedirectResult } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+        function getFirebaseAuth() {
+            if (_fbAuthInstance) return _fbAuthInstance;
+            const projectId = DB_URL.replace('https://','').replace('-default-rtdb.firebaseio.com','');
             const firebaseConfig = {
                 apiKey: FIREBASE_API_KEY,
-                authDomain: DB_URL.replace('https://','').replace('-default-rtdb.firebaseio.com','') + '.firebaseapp.com',
+                authDomain: projectId + '.firebaseapp.com',
                 databaseURL: DB_URL,
-                projectId: DB_URL.replace('https://','').replace('-default-rtdb.firebaseio.com','')
+                projectId: projectId
             };
-            _firebaseApp = initializeApp(firebaseConfig, 'google-auth');
-            _firebaseAuth = { auth: getAuth(_firebaseApp), signInWithPopup, GoogleAuthProvider };
-            return _firebaseAuth;
+            // בדיקה אם כבר אותחל
+            const existingApp = firebase.apps.find(a => a.name === 'google-auth');
+            const app = existingApp || firebase.initializeApp(firebaseConfig, 'google-auth');
+            _fbAuthInstance = firebase.auth(app);
+            return _fbAuthInstance;
         }
 
         async function handleGoogleAuth() {
@@ -1916,12 +1917,11 @@
             document.getElementById('google-btn-text').textContent = he ? 'מחכה...' : 'Waiting...';
 
             try {
-                const sdk = await ensureFirebaseSDK();
-                const provider = new sdk.GoogleAuthProvider();
+                const auth = getFirebaseAuth();
+                const provider = new firebase.auth.GoogleAuthProvider();
                 provider.setCustomParameters({ prompt: 'select_account' });
 
-                // פותח popup של Google — Firebase מנהל את ה-redirect URI לבד
-                const result = await sdk.signInWithPopup(sdk.auth, provider);
+                const result = await auth.signInWithPopup(provider);
                 await finishGoogleSignIn(result.user);
 
             } catch (e) {
@@ -1933,11 +1933,10 @@
             }
         }
 
-        // מקבל firebaseUser מה-SDK ומייצר session באפליקציה
+        // מקבל firebaseUser מה-SDK (compat) ומייצר session באפליקציה
         async function finishGoogleSignIn(firebaseUser) {
             const he = currentLang === 'he';
-            // נוציא idToken מה-SDK ונשתמש בו כמו authState רגיל
-            const idToken = await firebaseUser.getIdToken();
+            const idToken = await firebaseUser.getIdToken(true);
             authState = {
                 idToken: idToken,
                 refreshToken: firebaseUser.refreshToken || '',
