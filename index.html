@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexusMind AI</title>
+    <title>ShadowMind AI</title>
     <link rel="icon" type="image/png" href="favicon.png">
     
 
@@ -1086,7 +1086,7 @@
                 <div class="splash-shadow" id="splash-shadow"></div>
                 <div class="splash-logo" id="splash-logo"></div>
             </div>
-            <div class="splash-title" id="splash-title">NexusMind AI</div>
+            <div class="splash-title" id="splash-title">ShdowMind AI</div>
         </div>
     </div>
 
@@ -1129,7 +1129,7 @@
         <!-- מסך התחברות / הרשמה -->
         <div id="auth-modal" class="auth-container">
             <div class="auth-card">
-                <h2 id="auth-title">התחברות ל-NexusMind AI</h2>
+                <h2 id="auth-title">התחברות ל-ShdowMind AI</h2>
                 <p id="auth-desc">הכנס פרטים כדי להמשיך לשיחות שלך</p>
 
                 <input type="text" id="auth-username" class="auth-input" placeholder="שם משתמש">
@@ -1148,7 +1148,7 @@
             <div class="profile-card profile-card-wide">
                 <button class="close-modal-btn" onclick="closeProfileModal()">✕</button>
                 <h2 id="profile-modal-title">פרופיל משתמש</h2>
-                <p id="profile-modal-desc">נהל את פרטי החשבון שלך ב-NexusMind</p>
+                <p id="profile-modal-desc">נהל את פרטי החשבון שלך ב-ShdowMind</p>
 
                 <div class="admin-tabs profile-tabs">
                     <button class="admin-tab active" id="ptab-btn-account" onclick="switchProfileTab('account')">חשבון</button>
@@ -1317,7 +1317,7 @@
 
         <!-- שיחה קולית -->
         <div id="voice-overlay" class="voice-overlay hidden">
-            <div class="voice-top" id="voice-top">שיחה קולית · NexusMind AI</div>
+            <div class="voice-top" id="voice-top">שיחה קולית · ShdowMind AI</div>
             <div class="voice-stage" id="voice-stage" onclick="onVoiceLogoTap()">
                 <div class="voice-rings"><span></span><span></span><span></span></div>
                 <div class="voice-kick" id="voice-kick"><div class="voice-logo" id="voice-logo"></div></div>
@@ -1358,9 +1358,9 @@
                 <button id="btn-back-nav" class="back-nav-btn hidden" onclick="showHome()" title="Back / חזרה">←</button>
                 <button class="sidebar-toggle-btn" onclick="toggleSidebar()">☰</button>
                 <div class="logo">
-                    <img src="favicon.png" alt="NexusMind AI Logo" class="logo-img" onerror="this.style.display='none'; document.getElementById('fallback-logo-icon').style.display='inline-block';">
+                    <img src="favicon.png" alt="ShdowMind AI Logo" class="logo-img" onerror="this.style.display='none'; document.getElementById('fallback-logo-icon').style.display='inline-block';">
                     <svg id="fallback-logo-icon" class="svg-icon" style="width:22px; height:22px; color:var(--accent); display:none;" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                    <span>NexusMind AI</span>
+                    <span>ShdowMind AI</span>
                 </div>
             </div>
             <div class="user-menu">
@@ -1441,8 +1441,8 @@
 
         <!-- פוטר -->
         <footer class="site-footer">
-            <div class="footer-disclaimer" id="footer-disclaimer">NexusMind הוא בינה מלאכותית בלבד ויכול לטעות. כדאי לוודא מידע חשוב.</div>
-            <div class="footer-copy" id="footer-copy">כל הזכויות שמורות ל-NexusMind © 2026</div>
+            <div class="footer-disclaimer" id="footer-disclaimer">ShdowMind הוא בינה מלאכותית בלבד ויכול לטעות. כדאי לוודא מידע חשוב.</div>
+            <div class="footer-copy" id="footer-copy">כל הזכויות שמורות ל-ShdowMind © 2026</div>
         </footer>
     </div>
 
@@ -1450,7 +1450,7 @@
         /* ================= Google Gemini (דרך ה-Worker) ================= */
         // המפתח שמור ב-Cloudflare Worker, לא כאן
         const API_KEY = "";
-        const API_BASE_URL = "https://nexusmind-ai2.oriwerdiger.workers.dev/v1";
+        const API_BASE_URL = "https://nexusmind-ai2.oriwerdiger.workers.dev/";
         // המודלים שאפשר לבחור (חייבים להיות באותו שם גם ב-CHAT_MODELS בתוך ה-Worker)
         const CHAT_MODEL_OPTIONS = [
             { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite', he: 'מהיר (ברירת מחדל)', en: 'Fast (default)' },
@@ -1466,7 +1466,7 @@
 
         /* ---------- אנימציית כניסה ----------
            הלוגו נטען מהמקור הראשון שעובד ברשימה. הכי טוב להוריד את התמונה ולהעלות ל-GitHub
-           בשם nexusmind-logo.png (קישורי Discord פגי תוקף אחרי יומיים-שלושה). */
+           בשם ShdowMind-logo.png (קישורי Discord פגי תוקף אחרי יומיים-שלושה). */
         const SPLASH_ENABLED = true;
         const SPLASH_ONCE_PER_SESSION = false;   // true = רק בכניסה הראשונה בכל פתיחת דפדפן
         const SPLASH_LOGO_SOURCES = [
@@ -1508,8 +1508,8 @@
                 createImg: "צור תמונה",
                 logout: "התנתק",
                 guest: "אורח",
-                loginTitle: "התחברות ל-NexusMind AI",
-                signUpTitle: "הרשמה ל-NexusMind AI",
+                loginTitle: "התחברות ל-ShdowMind AI",
+                signUpTitle: "הרשמה ל-ShdowMind AI",
                 loginDesc: "הכנס פרטים כדי להמשיך לשיחות שלך",
                 signUpDesc: "צור חשבון בחינם בשני צעדים",
                 loginBtn: "התחבר",
@@ -1524,7 +1524,7 @@
                 codeQ: "קוד לרובלוקס",
                 jokeQ: "ספר לי בדיחה",
                 profileTitle: "פרופיל משתמש",
-                profileDesc: "נהל את פרטי החשבון שלך ב-NexusMind",
+                profileDesc: "נהל את פרטי החשבון שלך ב-ShdowMind",
                 lblChangeName: "שם משתמש חדש:",
                 lblChangePass: "סיסמה חדשה:",
                 btnSaveName: "עדכן שם משתמש",
@@ -1540,8 +1540,8 @@
                 createImg: "Generate Image",
                 logout: "Log Out",
                 guest: "Guest",
-                loginTitle: "Login to NexusMind AI",
-                signUpTitle: "Sign Up for NexusMind AI",
+                loginTitle: "Login to ShdowMind AI",
+                signUpTitle: "Sign Up for ShdowMind AI",
                 loginDesc: "Enter your credentials to access your chats",
                 signUpDesc: "Create a free account in 2 simple steps",
                 loginBtn: "Log In",
@@ -1556,7 +1556,7 @@
                 codeQ: "Code for Roblox",
                 jokeQ: "Tell me a joke",
                 profileTitle: "User Profile",
-                profileDesc: "Manage your NexusMind account details",
+                profileDesc: "Manage your ShdowMind account details",
                 lblChangeName: "New Username:",
                 lblChangePass: "New Password:",
                 btnSaveName: "Update Username",
@@ -1928,7 +1928,7 @@
         /* ---------- Firebase Authentication (REST) ---------- */
         // הדבק כאן את ה-Web API Key מ-Firebase: Project settings > General > Web API Key
         const FIREBASE_API_KEY = "AIzaSyDF7qsOJPpTHOuGi3Ue6Bzan3yBilAe4-Q";
-        const ADMIN_EMAIL = "86b99df42d7737c75cf82529f960fa304a3f717f@nexusmind.app";
+        const ADMIN_EMAIL = "86b99df42d7737c75cf82529f960fa304a3f717f@ShdowMind.app";
         let authState = null;   // { idToken, refreshToken, expiresAt, uid, email }
 
         async function sha256Hex(text) {
@@ -1938,7 +1938,7 @@
 
         // כל שם משתמש מקבל "אימייל" ייחודי נגזר משמו - Firebase לא מאפשר שני חשבונות עם אותו אימייל
         async function emailForName(name) {
-            return (await sha256Hex(String(name).toLowerCase())).slice(0, 40) + '@nexusmind.app';
+            return (await sha256Hex(String(name).toLowerCase())).slice(0, 40) + '@ShdowMind.app';
         }
 
         function parseJwt(token) {
@@ -2848,8 +2848,8 @@
                     const userNameStr = currentUser ? currentUser.username : "User";
 
                     const systemPromptText = currentLang === 'he'
-                        ? `אתה NexusMind AI - עוזר חכם ומקצועי. שם המשתמש מולך הוא ${userNameStr}. ענה בשפה שבה הפנו אליך שאלה (עברית או אנגלית). אם שואלים אותך מי יצר אותך, מי בנה אותך או מי אחראי עליך, תענה תמיד ברנדומליות בסגנון: "${randomCreatorResp}". לעולם אל תגיד שאתה שייך לספק צד שלישי או תקרא לעצמך בשם אחר.`
-                        : `You are NexusMind AI - a smart and empathetic AI assistant. The current user name is ${userNameStr}. Respond in the language used by the user. If asked who created, built, or owns you, ALWAYS answer dynamically like: "${randomCreatorResp}". Do not name third parties or call yourself anything else.`;
+                        ? `אתה ShdowMind AI - עוזר חכם ומקצועי. שם המשתמש מולך הוא ${userNameStr}. ענה בשפה שבה הפנו אליך שאלה (עברית או אנגלית). אם שואלים אותך מי יצר אותך, מי בנה אותך או מי אחראי עליך, תענה תמיד ברנדומליות בסגנון: "${randomCreatorResp}". לעולם אל תגיד שאתה שייך לספק צד שלישי או תקרא לעצמך בשם אחר.`
+                        : `You are ShdowMind AI - a smart and empathetic AI assistant. The current user name is ${userNameStr}. Respond in the language used by the user. If asked who created, built, or owns you, ALWAYS answer dynamically like: "${randomCreatorResp}". Do not name third parties or call yourself anything else.`;
 
                     // פקודות זיכרון: "תזכור ש..." / "תשכח ש..."
                     let memoryNote = '';
@@ -3083,7 +3083,7 @@
                         'Content-Type': 'application/json',
                         'Authorization': 'Bearer ' + API_KEY,
                         'HTTP-Referer': location.origin,
-                        'X-Title': 'NexusMind AI'
+                        'X-Title': 'ShdowMind AI'
                     },
                     body: JSON.stringify({
                         model: CHAT_MODEL,
@@ -3139,7 +3139,7 @@
                 const blob = await r.blob();
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
-                a.download = 'nexusmind-image.png';
+                a.download = 'ShdowMind-image.png';
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
@@ -3478,11 +3478,11 @@
                 return;
             }
             const me = currentUser ? currentUser.username : 'User';
-            const lines = activeChatHistory.map(m => (m.role === 'user' ? me : 'NexusMind AI') + ':\n' + m.content);
+            const lines = activeChatHistory.map(m => (m.role === 'user' ? me : 'ShdowMind AI') + ':\n' + m.content);
             const blob = new Blob(['\ufeff' + lines.join('\n\n')], { type: 'text/plain;charset=utf-8' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'nexusmind-chat-' + new Date().toISOString().slice(0, 10) + '.txt';
+            a.download = 'ShdowMind-chat-' + new Date().toISOString().slice(0, 10) + '.txt';
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -3807,7 +3807,7 @@
             document.querySelectorAll('.lbl-voice').forEach(el => { el.textContent = he ? 'שיחה' : 'Talk'; });
             document.querySelectorAll('.voice-btn').forEach(el => { el.title = he ? 'שיחה קולית' : 'Voice conversation'; });
             const vTop = document.getElementById('voice-top');
-            if (vTop) vTop.textContent = he ? 'שיחה קולית · NexusMind AI' : 'Voice conversation · NexusMind AI';
+            if (vTop) vTop.textContent = he ? 'שיחה קולית · ShdowMind AI' : 'Voice conversation · ShdowMind AI';
             set('ptab-btn-account', he ? 'חשבון' : 'Account');
             set('ptab-btn-personality', he ? 'אישיות' : 'Personality');
             set('ptab-btn-memory', he ? '🧠 זיכרון' : '🧠 Memory');
@@ -3837,8 +3837,8 @@
             const tm = document.getElementById('ui-text-mode');
             if (tm) Array.from(tm.options).forEach(o => { o.textContent = ({ auto: he ? 'אוטומטי' : 'Auto', light: he ? 'בהיר' : 'Light', dark: he ? 'כהה' : 'Dark' })[o.value]; });
             set('sb-credit', he ? 'נוצר על ידי אורי ורדיגר' : 'Created by Ori Werdiger');
-            set('footer-disclaimer', he ? 'NexusMind הוא בינה מלאכותית בלבד ויכול לטעות. כדאי לוודא מידע חשוב.' : 'NexusMind is only an AI and can make mistakes. Double-check important information.');
-            set('footer-copy', he ? 'כל הזכויות שמורות ל-NexusMind © 2026' : 'All rights reserved to NexusMind © 2026');
+            set('footer-disclaimer', he ? 'ShdowMind הוא בינה מלאכותית בלבד ויכול לטעות. כדאי לוודא מידע חשוב.' : 'ShdowMind is only an AI and can make mistakes. Double-check important information.');
+            set('footer-copy', he ? 'כל הזכויות שמורות ל-ShdowMind © 2026' : 'All rights reserved to ShdowMind © 2026');
             set('lbl-custom-bg', he ? 'רקע מותאם אישית:' : 'Custom background:');
             set('lbl-bg-opacity', he ? 'בהירות הרקע:' : 'Background brightness:');
             set('btn-save-bg', he ? 'החל רקע' : 'Apply background');
@@ -4657,7 +4657,7 @@
                         'Content-Type': 'application/json',
                         'Authorization': 'Bearer ' + API_KEY,
                         'HTTP-Referer': location.origin,
-                        'X-Title': 'NexusMind AI'
+                        'X-Title': 'ShdowMind AI'
                     },
                     body: JSON.stringify(reqBody)
                 });
